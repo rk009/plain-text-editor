@@ -177,17 +177,17 @@
   margin-left: auto;
 }
 
-body.is-mobile .plain-text-editor__editor .cm-scroller {
+body.is-phone .plain-text-editor__editor .cm-scroller {
   padding-right: 8px;
   padding-left: 8px;
 }
 
-body.is-mobile .plain-text-editor__editor .cm-content {
+body.is-phone .plain-text-editor__editor .cm-content {
   padding-right: 0;
   padding-left: 0;
 }
 
-body.is-mobile .plain-text-editor__title {
+body.is-phone .plain-text-editor__title {
   max-width: none;
   padding-right: 8px !important;
   padding-left: 8px !important;

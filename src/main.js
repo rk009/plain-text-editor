@@ -605,13 +605,27 @@ class PlainTextEditorSettingTab extends PluginSettingTab {
     this.systemFonts = [];
   }
 
+  getSettingDefinitions() {
+    const items = [
+      { name: t("systemFont"), desc: t("systemFontDesc"), render: setting => this.renderSystemFont(setting) },
+      { name: t("customFont"), desc: t("customFontDesc"), render: setting => this.renderCustomFont(setting) },
+      { name: t("fontSize"), desc: t("fontSizeDesc"), render: setting => this.renderFontSize(setting) },
+      { name: t("readableLineLength"), desc: t("readableLineLengthDesc"), render: setting => this.renderLineLength(setting) }
+    ];
+    return [{ type: "group", items }];
+  }
+
   display() {
     const { containerEl } = this;
     containerEl.empty();
+    for (const item of this.getSettingDefinitions()[0].items) {
+      const setting = new Setting(containerEl).setName(item.name).setDesc(item.desc);
+      item.render(setting);
+    }
+  }
 
-    const fontSetting = new Setting(containerEl)
-      .setName(t("systemFont"))
-      .setDesc(t("systemFontDesc"))
+  renderSystemFont(fontSetting) {
+    fontSetting
       .addDropdown((dropdown) => {
         dropdown.addOption("", t("obsidianDefaultFont"));
         const current = this.plugin.settings.fontFamily;
@@ -640,7 +654,8 @@ class PlainTextEditorSettingTab extends PluginSettingTab {
           this.plugin.setFontFace(this.plugin.settings.fontFamily);
           await this.plugin.saveSettings();
           this.plugin.applySettings();
-          this.display();
+          if (typeof this.update === "function") this.update();
+          else this.display();
         } catch (error) {
           button.setDisabled(false);
           button.setButtonText(t("loadFonts"));
@@ -650,10 +665,10 @@ class PlainTextEditorSettingTab extends PluginSettingTab {
         }
       })
     );
+  }
 
-    new Setting(containerEl)
-      .setName(t("customFont"))
-      .setDesc(t("customFontDesc"))
+  renderCustomFont(setting) {
+    setting
       .addText((text) =>
         text
           .setPlaceholder(t("obsidianDefaultFont"))
@@ -665,10 +680,10 @@ class PlainTextEditorSettingTab extends PluginSettingTab {
             this.plugin.applySettings();
           })
       );
+  }
 
-    new Setting(containerEl)
-      .setName(t("fontSize"))
-      .setDesc(t("fontSizeDesc"))
+  renderFontSize(setting) {
+    setting
       .addDropdown((dropdown) => {
         dropdown.addOption("", t("obsidianDefaultSize"));
         for (let size = 12; size <= 25; size += 1) {
@@ -684,10 +699,10 @@ class PlainTextEditorSettingTab extends PluginSettingTab {
           this.plugin.applySettings();
         });
       });
+  }
 
-    new Setting(containerEl)
-      .setName(t("readableLineLength"))
-      .setDesc(t("readableLineLengthDesc"))
+  renderLineLength(setting) {
+    setting
       .addToggle((toggle) =>
         toggle.setValue(this.plugin.settings.readableLineLength).onChange(async (value) => {
           this.plugin.settings.readableLineLength = value;
